@@ -667,10 +667,10 @@
               <option value="20">ไม่เกิน €20M</option>
             </select>
             <select id="tlStatusFilter" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
-              <option value="ALL">สถานะทั้งหมด (973 คน)</option>
-              <option value="AVAILABLE">✅ เฉพาะตัวว่างรอบ 2 (731 คน)</option>
-              <option value="TAKEN">🔒 เลือกไปแล้วรอบ 1 (133 คน)</option>
-              <option value="XI_BLOCKED">⛔ ติดกฎ XI เลือกไม่ได้ (6 คน)</option>
+              <option value="ALL">กลุ่มนักเตะทั้งหมด (973 คน)</option>
+              <option value="CLUB_XI">🔒 กลุ่มสโมสร Classic (47 คน • จำกัด 1/ทีม)</option>
+              <option value="LEAGUE_XI">✨ กลุ่มลีก Classic (54 คน • ไม่จำกัด)</option>
+              <option value="REGULAR">⚽ นักเตะทั่วไป (872 คน)</option>
             </select>
             <select id="tlSortSelect" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
               <option value="mv_desc">เรียงตามราคา: สูง → ต่ำ</option>
@@ -683,7 +683,7 @@
 
         <div class="flex items-center justify-between text-xs text-slate-400">
           <span id="tlResultCounter">แสดงนักเตะ 150 คนแรกจาก 973 คน</span>
-          <span>💡 นักเตะติด XI กด <strong>+ เลือกเดี่ยว (1 คน)</strong> ในตารางได้เลย (ดึงได้สโมสรละ 1 คนเมื่อไม่มีใครคุมทีมนั้น) หรือกดการ์ดด้านบนเพื่อ <strong>เหมาทั้งชุด</strong></span>
+          <span>💡 กฎ SS3: <strong>สโมสร Classic</strong> เลือกได้สโมสรละ 1 คน • <strong>ลีก Classic</strong> เลือกได้ไม่จำกัด • <strong>🧤 GK</strong> เลือกอิสระทุกกลุ่ม</span>
         </div>
 
         <div class="overflow-x-auto max-h-[540px] custom-scrollbar border border-slate-800 rounded-xl">
@@ -7701,6 +7701,9 @@
           return false;
         }
         if (tlSubPos !== "ALL" && p.pos !== tlSubPos) return false;
+        if (tlStatusFilter === "CLUB_XI" && p.xiGroup !== "CLUB") return false;
+        if (tlStatusFilter === "LEAGUE_XI" && p.xiGroup !== "LEAGUE") return false;
+        if (tlStatusFilter === "REGULAR" && p.xiClub) return false;
         if (p.mv > tlMaxMv) return false;
         if (q && !p.name.toLowerCase().includes(q) && !p.code.toLowerCase().includes(q) && !p.posShort.toLowerCase().includes(q) && !(p.xiClub && p.xiClub.toLowerCase().includes(q))) {
           return false;
@@ -7748,13 +7751,15 @@
 
         return `
           <tr class="${rowCls}">
-            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-400">${p.code}</td>
-            <td class="py-2.5 px-3 font-bold text-white">${p.name}</td>
-            <td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded border text-[10px] font-black ${subBadgeCls}">${p.posShort}</span> <span class="text-[11px] text-slate-400 hidden sm:inline">${p.pos}</span></td>
+            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">${p.no}</td>
+            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-400 font-semibold">${p.code}</td>
+            <td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded border text-[10px] font-black ${subBadgeCls}">${p.posShort}</span></td>
+            <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${p.name}</td>
+            <td class="py-2.5 px-3 text-[11px] text-slate-400 whitespace-nowrap">${p.pos}</td>
             <td class="py-2.5 px-3 text-center text-slate-300">${p.age}</td>
-            <td class="py-2.5 px-3 text-right font-black text-amber-300">€${p.mv}M</td>
+            <td class="py-2.5 px-3 text-right font-black text-amber-300 whitespace-nowrap">€${p.mv}M</td>
             <td class="py-2.5 px-3 text-center">${xiBadge}</td>
-            <td class="py-2.5 px-3 text-right">${btnHtml}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">${btnHtml}</td>
           </tr>
         `;
       }).join("");
